@@ -1,6 +1,6 @@
 import { Err, Ok, Result } from "../../../domain/shared/types/Result.ts";
 import { RefreshError } from "../errors/refresh.error.ts";
-import type { RefreshResult } from "../types/RefreshResult.d.ts"
+import type { RefreshResult } from "../types/RefreshResult.js"
 import { RefreshToken } from "../types/RefreshToken.js";
 import { IUserRepository } from "../../../domain/users/repositories/IUserRepository.ts";
 import { ITokenService } from "src/application/ports/ITokenService.ts";

@@ -2,101 +2,36 @@
 
 import { useState, type ReactNode } from 'react'
 import { Dialog } from '@base-ui/react'
-import {
-  X,
-  Mail,
-  Phone,
-  MapPin,
-  Globe,
-  GitBranch,
-  Link2,
-  FileText,
-  Download,
-  Briefcase,
-  GraduationCap,
-  FolderGit2,
-  Award,
-  Languages as LanguagesIcon,
-  Heart,
-  Info,
-  ChevronsRight,
-  CircleCheck,
-  CircleX,
-  LogOut,
-} from 'lucide-react'
-import { downloadCandidateCv, type CandidacyStatus, type OfferCandidacy } from '@/lib/api'
+import { IconX, IconChevronsRight, IconCircleCheck, IconCircleX, IconLogout, IconInfoCircle } from '@tabler/icons-react'
+import { downloadCandidateCv, type CandidacyStatus, type OfferCandidacy } from '@/api'
 import {
   useCandidate,
   useAdvanceCandidacy,
   useHireCandidacy,
   useRejectCandidacy,
   useWithdrawCandidacy,
-} from '@/lib/api/queries'
+} from '@/api/queries'
+import { CANDIDACY_STATUS_LABELS, CANDIDACY_STATUS_STYLES, scoreColor, getInitials } from '@/lib/candidateDisplay'
 import Button from '@/components/primitives/Button'
-import Skeleton from '@/components/primitives/Skeleton'
+import CandidateProfileSections from '@/components/composed/CandidateProfileSections'
 
 const TERMINAL_STATUSES = new Set<CandidacyStatus>(['hired', 'rejected', 'withdrawn'])
 
-const STATUS_LABELS: Record<CandidacyStatus, string> = {
-  applied: 'Aplicado',
-  screening: 'Cribado',
-  interviewing: 'Entrevista',
-  offer: 'Oferta',
-  hired: 'Contratado',
-  rejected: 'Rechazado',
-  withdrawn: 'Retirado',
-}
-
-const STATUS_STYLES: Record<CandidacyStatus, string> = {
-  applied: 'bg-surface-overlay text-text-secondary',
-  screening: 'bg-emissive/15 text-emissive',
-  interviewing: 'bg-interactive/15 text-interactive',
-  offer: 'bg-interactive/15 text-interactive',
-  hired: 'bg-interactive/20 text-interactive',
-  rejected: 'bg-surface-overlay text-text-muted',
-  withdrawn: 'bg-surface-overlay text-text-muted',
-}
-
 const ANNOTATION_STYLES: Record<'positive' | 'negative' | 'neutral', string> = {
-  positive: 'border-l-interactive',
+  positive: 'border-l-success',
   negative: 'border-l-emissive',
-  neutral: 'border-l-border-strong',
-}
-
-function scoreColor(score: number): string {
-  if (score < 0) return 'text-text-muted'
-  if (score >= 75) return 'text-interactive'
-  if (score >= 50) return 'text-emissive'
-  return 'text-text-muted'
-}
-
-function getInitials(name: string): string {
-  return name.split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+  neutral: 'border-l-border-default',
 }
 
 function Section({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
     <section className="mt-7">
-      <h3 className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-interactive mb-3">
+      <h3 className="flex items-center gap-2 text-sm font-bold text-text-primary mb-3">
         {icon}
         {title}
       </h3>
       {children}
     </section>
-  )
-}
-
-function ContactRow({ icon, value, href }: { icon: ReactNode; value: string | null; href?: string }) {
-  if (!value) return null
-  return (
-    <div className="flex items-center gap-2.5 text-sm text-text-secondary">
-      <span className="text-text-muted shrink-0">{icon}</span>
-      {href ? (
-        <a href={href} className="truncate hover:text-interactive transition-colors">{value}</a>
-      ) : (
-        <span className="truncate">{value}</span>
-      )}
-    </div>
   )
 }
 
@@ -183,13 +118,13 @@ export default function CandidateDetailPanel({
           {/* Cabecera */}
           <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border-subtle bg-surface-base/95 px-6 py-5 backdrop-blur">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-interactive/15">
-                <span className="text-sm font-bold text-interactive">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-surface-overlay">
+                <span className="text-sm font-bold text-text-primary">
                   {getInitials(c?.name ?? candidateName)}
                 </span>
               </div>
               <div className="min-w-0">
-                <Dialog.Title className="font-display text-xl text-text-primary truncate">
+                <Dialog.Title className="font-sans text-xl font-bold text-text-primary truncate">
                   {c?.name ?? candidateName}
                 </Dialog.Title>
                 <p className="text-sm text-text-muted truncate">{c?.title ?? '—'}</p>
@@ -199,7 +134,7 @@ export default function CandidateDetailPanel({
               className="rounded-md p-1.5 text-text-muted transition-colors hover:bg-surface-overlay hover:text-text-primary"
               aria-label="Cerrar"
             >
-              <X size={18} />
+              <IconX size={18} />
             </Dialog.Close>
           </div>
 
@@ -208,8 +143,8 @@ export default function CandidateDetailPanel({
             <div className="mt-5 rounded-xl border border-border-subtle bg-surface-raised p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <span className={`inline-block px-2.5 py-1 text-xs font-medium rounded-full ${STATUS_STYLES[status]}`}>
-                    {STATUS_LABELS[status]}
+                  <span className={`inline-block px-2.5 py-1 text-xs font-medium ${CANDIDACY_STATUS_STYLES[status]}`}>
+                    {CANDIDACY_STATUS_LABELS[status]}
                   </span>
                   <span className="text-sm text-text-muted">
                     Score{' '}
@@ -247,22 +182,22 @@ export default function CandidateDetailPanel({
                 <div className="mt-4 flex flex-wrap gap-2">
                   {canAdvance && (
                     <Button type="button" variant="secondary" onClick={runAdvance} disabled={pending} className="gap-1.5">
-                      <ChevronsRight size={15} />
+                      <IconChevronsRight size={15} />
                       Avanzar de fase
                     </Button>
                   )}
                   {canHire && (
                     <Button type="button" onClick={runHire} disabled={pending} className="gap-1.5">
-                      <CircleCheck size={15} />
+                      <IconCircleCheck size={15} />
                       Contratar
                     </Button>
                   )}
                   <Button type="button" variant="ghost" onClick={runWithdraw} disabled={pending} className="gap-1.5">
-                    <LogOut size={15} />
+                    <IconLogout size={15} />
                     Retirar
                   </Button>
                   <Button type="button" variant="ghost" onClick={() => setRejecting(true)} disabled={pending} className="gap-1.5 text-emissive hover:text-emissive">
-                    <CircleX size={15} />
+                    <IconCircleX size={15} />
                     Rechazar
                   </Button>
                 </div>
@@ -270,176 +205,18 @@ export default function CandidateDetailPanel({
             </div>
 
             {/* Cuerpo del perfil */}
-            {candidate.isPending && (
-              <div className="mt-6 space-y-3">
-                <Skeleton height="1rem" className="w-1/3" />
-                <Skeleton height="4rem" className="w-full" />
-                <Skeleton height="1rem" className="w-1/4" />
-                <Skeleton height="3rem" className="w-full" />
-              </div>
-            )}
-
-            {candidate.isError && (
-              <p className="mt-6 text-sm text-text-muted">
-                No se pudo cargar el perfil completo: {candidate.error.message}
-              </p>
-            )}
-
-            {c && (
-              <>
-                {/* Contacto */}
-                <Section icon={<Mail size={13} />} title="Contacto">
-                  <div className="space-y-2">
-                    <ContactRow icon={<Mail size={15} />} value={c.contactDetails.email} href={c.contactDetails.email ? `mailto:${c.contactDetails.email}` : undefined} />
-                    <ContactRow icon={<Phone size={15} />} value={c.contactDetails.phoneNumber} />
-                    <ContactRow icon={<MapPin size={15} />} value={c.contactDetails.address} />
-                    <ContactRow icon={<Globe size={15} />} value={c.contactDetails.website} href={c.contactDetails.website ?? undefined} />
-                    <ContactRow icon={<GitBranch size={15} />} value={c.contactDetails.github} href={c.contactDetails.github ?? undefined} />
-                    <ContactRow icon={<Link2 size={15} />} value={c.contactDetails.linkedin} href={c.contactDetails.linkedin ?? undefined} />
-                  </div>
-                  {c.cvUrl &&
-                    (/^https?:\/\//.test(c.cvUrl) ? (
-                      <a
-                        href={c.cvUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-3 inline-flex items-center gap-1.5 text-sm text-interactive hover:underline"
-                      >
-                        <FileText size={15} />
-                        Ver CV
-                      </a>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={handleDownloadCv}
-                        disabled={cvDownloading}
-                        className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-border-default bg-surface-raised px-3 py-1.5 text-sm text-text-primary transition-colors hover:bg-surface-overlay hover:border-border-strong disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        <Download size={15} />
-                        {cvDownloading ? 'Descargando…' : 'Descargar CV'}
-                      </button>
-                    ))}
-                </Section>
-
-                {/* Sobre */}
-                {c.about && (
-                  <Section icon={<Info size={13} />} title="Sobre">
-                    <p className="whitespace-pre-line text-sm leading-6 text-text-secondary">{c.about}</p>
-                  </Section>
-                )}
-
-                {/* Skills */}
-                {c.skills.length > 0 && (
-                  <Section icon={<Award size={13} />} title="Skills">
-                    <div className="flex flex-wrap gap-1.5">
-                      {c.skills.map((s) => (
-                        <span key={s} className="rounded-full border border-border-subtle bg-surface-overlay px-2.5 py-0.5 text-xs text-text-secondary">
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                  </Section>
-                )}
-
-                {/* Experiencia */}
-                {c.experience.length > 0 && (
-                  <Section icon={<Briefcase size={13} />} title="Experiencia">
-                    <div className="space-y-4">
-                      {c.experience.map((e, i) => (
-                        <div key={i} className="border-l-2 border-border-subtle pl-3.5">
-                          <p className="text-sm font-medium text-text-primary">{e.role}</p>
-                          <p className="text-xs text-text-muted">
-                            {e.company}{e.location ? ` · ${e.location}` : ''} · {e.duration}
-                          </p>
-                          {e.responsibilities.length > 0 && (
-                            <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-sm text-text-secondary">
-                              {e.responsibilities.map((r, j) => <li key={j}>{r}</li>)}
-                            </ul>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </Section>
-                )}
-
-                {/* Educación */}
-                {c.education.length > 0 && (
-                  <Section icon={<GraduationCap size={13} />} title="Educación">
-                    <div className="space-y-3">
-                      {c.education.map((e, i) => (
-                        <div key={i}>
-                          <p className="text-sm font-medium text-text-primary">{e.title}</p>
-                          <p className="text-xs text-text-muted">
-                            {e.institution} · {e.duration}{e.gpa ? ` · GPA ${e.gpa}` : ''}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </Section>
-                )}
-
-                {/* Proyectos */}
-                {c.projects.length > 0 && (
-                  <Section icon={<FolderGit2 size={13} />} title="Proyectos">
-                    <div className="space-y-3">
-                      {c.projects.map((p, i) => (
-                        <div key={i}>
-                          <p className="text-sm font-medium text-text-primary">{p.title}</p>
-                          {p.description && <p className="text-sm text-text-secondary">{p.description}</p>}
-                        </div>
-                      ))}
-                    </div>
-                  </Section>
-                )}
-
-                {/* Certificaciones */}
-                {c.certifications.length > 0 && (
-                  <Section icon={<Award size={13} />} title="Certificaciones">
-                    <div className="space-y-3">
-                      {c.certifications.map((e, i) => (
-                        <div key={i}>
-                          <p className="text-sm font-medium text-text-primary">{e.title}</p>
-                          <p className="text-xs text-text-muted">{e.institution} · {e.duration}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </Section>
-                )}
-
-                {/* Idiomas */}
-                {c.languages.length > 0 && (
-                  <Section icon={<LanguagesIcon size={13} />} title="Idiomas">
-                    <div className="flex flex-wrap gap-x-5 gap-y-1.5">
-                      {c.languages.map((l, i) => (
-                        <span key={i} className="text-sm text-text-secondary">
-                          {l.language} <span className="text-text-muted">· {l.level}</span>
-                        </span>
-                      ))}
-                    </div>
-                  </Section>
-                )}
-
-                {/* Voluntariado */}
-                {c.volunteering && (
-                  <Section icon={<Heart size={13} />} title="Voluntariado">
-                    <p className="text-sm font-medium text-text-primary">{c.volunteering.role}</p>
-                    <p className="text-xs text-text-muted">{c.volunteering.organization} · {c.volunteering.duration}</p>
-                    {c.volunteering.description && <p className="mt-1 text-sm text-text-secondary">{c.volunteering.description}</p>}
-                  </Section>
-                )}
-
-                {/* Información adicional */}
-                {c.additionalInfo && (
-                  <Section icon={<Info size={13} />} title={c.additionalInfo.title || 'Información adicional'}>
-                    <p className="whitespace-pre-line text-sm leading-6 text-text-secondary">{c.additionalInfo.description}</p>
-                  </Section>
-                )}
-              </>
-            )}
+            <CandidateProfileSections
+              candidate={c}
+              isPending={candidate.isPending}
+              isError={candidate.isError}
+              errorMessage={candidate.error?.message}
+              cvDownloading={cvDownloading}
+              onDownloadCv={handleDownloadCv}
+            />
 
             {/* Evaluación de la candidatura */}
             {candidacy.annotations.length > 0 && (
-              <Section icon={<Info size={13} />} title="Anotaciones de la evaluación">
+              <Section icon={<IconInfoCircle size={13} />} title="Anotaciones de la evaluación">
                 <div className="space-y-2">
                   {candidacy.annotations.map((a, i) => (
                     <p key={i} className={`border-l-2 ${ANNOTATION_STYLES[a.type]} pl-3 text-sm text-text-secondary`}>
@@ -451,7 +228,7 @@ export default function CandidateDetailPanel({
             )}
 
             {status === 'rejected' && candidacy.rejectionReason && (
-              <Section icon={<CircleX size={13} />} title="Motivo de rechazo">
+              <Section icon={<IconCircleX size={13} />} title="Motivo de rechazo">
                 <p className="text-sm text-text-secondary">{candidacy.rejectionReason}</p>
               </Section>
             )}

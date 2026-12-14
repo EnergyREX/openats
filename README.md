@@ -1,106 +1,104 @@
 # OpenATS
 
-## About 
+> Open-source, AI-powered ATS. Publish job postings, parse CVs and score candidates. Self-hostable and free.
 
-> Open-source ATS powered by AI. Parse CVs, score candidates, and manage job postings — self-hostable and free.
+## Architecture and design decisions
 
-### Architecture and design decisions
-OpenATS follows Domain-Driven Design with a ports and adapters architecture, separating domain, application, infrastructure, and interface layers. Business rules stay independent of any framework or infrastructure detail, making AI providers, database adapters, and queue implementations fully replaceable.
+OpenATS follows Domain-Driven Design with a ports and adapters architecture, separating domain, application, infrastructure, and presentation layers. Business rules stay independent of any framework or infrastructure detail, making AI providers, database adapters, and queue implementations replaceable.
 
-CV processing runs asynchronously via Bull, a choice to avoid HTTP blocking processes and handle long-running processing outside http. You may config concurrency in workers want to process more in the same time
-
-VLM pipeline is planned to support pdf, docx, jpg and png files, but at the moment it only supports pdf files. It converts those files into Base64, since VLMs process it through Base64.
+CV processing runs asynchronously on BullMQ, so long-running parsing never blocks HTTP requests.
 
 ## Features
 
-- **Job postings** - Create and manage job offers with requirements and contact details
-- **CV submission** - Candidates can apply by uploading a PDF or a DOCX file resume via a public endpoint.
-- **Candidate scoring** - The system generates automatically a score based on Candidate's CV and offer.
-- **AI parsing** - CV data is extracted automatically through a VLM.
-- **Async processing** - CV submission is handled asynchronously via BullMQ.
-- **Authentication** - JWT-based auth with access and refresh tokens, email verification and logout.
-- **Multi-provider AI** - Supports Ollama and xAI, configurable through .env.
+- **Job postings**: create, publish, unpublish, close, reopen and assign offers
+- **Public job board**: candidates browse offers and apply with their CV
+- **AI parsing**: CV data extracted by a vision model
+- **Candidate scoring**: each candidacy is scored against the offer requirements
+- **Pipeline**: advance, hire, reject or withdraw candidacies
+- **Backoffice**: Next.js dashboard for offers, candidates, roles and settings
+- **Auth and RBAC**: JWT access and refresh tokens, email verification ([how access control works](docs/RBAC.md))
+- **Mail**: Amazon SES or SMTP
+
+## AI providers
+
+Set with `AI_PROVIDER` in `backend/.env`.
+
+| Provider | Status |
+|---|---|
+| `xai` | Supported |
+| `ollama` | Supported, optional container included |
+| `openai`, `google` | Wired, not yet tested. Set `AI_VL_MODEL` and `AI_LLM_MODEL` |
+| `deepseek` | Client written, not usable for CV parsing (needs vision) |
+
+## Known limitations
+
+- The settings page stores AI provider, model and key, but the API and worker **still read `.env`**. Stored keys are not encrypted.
+- The application form only accepts PDF. DOCX, JPG and PNG are handled by the worker but not validated end to end.
 
 ## Stack
 
 | Layer | Technology |
 |---|---|
 | Runtime | Node.js + TypeScript |
-| Framework | Fastify |
+| API | Fastify |
+| Frontend | Next.js, React, Tailwind CSS |
 | Database | PostgreSQL + Drizzle ORM |
 | Queues | BullMQ + Redis |
-| AI | Ollama / xAI (via Vercel AI SDK) |
+| AI | Vercel AI SDK (cloud providers), Ollama HTTP API |
 
-## Roadmap
+## Getting started (development)
 
-This project is under active development, here some planned features. I am acknowledged about few bugs, they will be fixed soon.
-
-- [x] RBAC authentication
-- [ ] Creation of a Mail service for email verification
-- [ ] More files supporting
-- [ ] Frontend
-- [ ] "Generative" frontend. AI-assisted interfaces
-- [ ] More AI models available
-
-## Getting started
-### Prerequisites
-
-- Docker & Docker compose.
-
-### Run with Docker
+You need Docker with Docker Compose.
 
 ```bash
-docker compose up
+cp backend/.env.example backend/.env    # fill it in
+cp frontend/.env.example frontend/.env
+
+docker compose -f docker-compose.dev.yaml up -d
+docker compose -f docker-compose.dev.yaml exec backend npm run seed
 ```
 
-This will start four services, db (Postgres), redis, backend (API on port 6500) and bull (queue worker).
+The frontend runs on http://localhost:3000 and the API on http://localhost:6500. Migrations run when the backend starts.
 
-### Environment variables
+The development database uses `root` / `root`: set `DB_USER`, `DB_PASSWORD` and `DATABASE=postgres` to match.
 
-```.env
-API_PORT = 6500
+> **Warning:** the seed adds sample data and an `admin@openats.dev` user with a public, weak password unless `SEED_ADMIN_PASSWORD` is set (`deploy.sh` asks for it).
 
-AI_PROVIDER = xai # Set to 'ollama' to use ollama models, 'xai' for XAI's models
+### Local AI with Ollama
 
-VL_MODEL = qwen2.5vl:7b
-LLM_MODEL = qwen2.5:7b
+Set `AI_PROVIDER=ollama`, then:
 
-XAI_KEY = # Your Xai API-Key.
-
-DB_DRIVER = postgres
-DB_USER = root
-DB_PASSWORD = root
-DB_HOST = 127.0.0.1
-DB_PORT = 5440
-DATABASE = postgres
-
-SES_SMTP_HOST =
-SES_MAIL_PORT = 587
-SES_SMTP_USER =
-SES_SMTP_PASS =
-
-REDIS_USER = 
-REDIS_PASSWORD = 
-REDIS_HOST = 127.0.0.1
-REDIS_PORT = 6379
-REDIS_DB_NUMBER = 0
-
-JWT_SECRET_KEY = <a_secret_key_for_jwt>
-COOKIE_SECRET_KEY = <a_secret_key_for_cookies>
+```bash
+docker compose -f docker-compose.dev.yaml --profile ollama up -d
+docker compose -f docker-compose.dev.yaml exec ollama ollama pull qwen2.5vl:7b
+docker compose -f docker-compose.dev.yaml exec ollama ollama pull qwen2.5:7b
 ```
 
-## Development
+It runs on CPU unless you configure GPU access. To use an Ollama running elsewhere, export `OLLAMA_BASE_URL` before `docker compose up`.
 
-**Backend**
+## Production
+
+`docker-compose.yaml` runs the app behind Caddy. On the server, run:
+
+```bash
+./deploy.sh
+```
+
+It asks for the domain, AI provider, mail and admin password, generates the secrets, writes the `.env` files and starts the stack. Nothing changes until you confirm.
+
+## Development without containers
+
 ```bash
 cd backend
 npm install
-npm run dev
-npm run bull
+npm run dev         # API
+npm run bull        # worker
+npm run typecheck
+npm test
 ```
 
-- API is testable through Bruno (API client) by opening api-tests folder with it.
+API requests are available as a Bruno collection in `api-tests`.
 
 ## License
 
-GNU AFFERO. Read LICENSE.md for more information.
+GNU AGPL. See [LICENSE.md](LICENSE.md).

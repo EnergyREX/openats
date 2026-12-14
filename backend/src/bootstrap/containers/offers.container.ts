@@ -1,7 +1,6 @@
 import { JobPostingRepositoryImpl } from "src/infrastructure/repositories/JobPostingRepositoryImpl.ts";
 import { startApplication } from "src/application/cv/use-cases/aiParsePipeline/startApplication.ts";
-import { xAIClient } from "src/infrastructure/clients/ai/xAiClient.ts";
-import { OllamaClient } from "src/infrastructure/clients/ai/OllamaClient.ts";
+import { createAIClientFromEnv } from "src/infrastructure/clients/ai/createAIClientFromEnv.ts";
 import { ProcessJobApplicationQueue } from "src/infrastructure/bull/queues/ProcessJobApplication.ts";
 import { CreateOffer } from "src/application/offers/use-cases/private/createOffer.ts";
 import { JobPostingCreationParams } from "src/application/offers/types/JobPostingCreationParams.js";
@@ -9,22 +8,13 @@ import { GetOfferByUUID } from "src/application/offers/use-cases/public/getOffer
 import { GetOffers } from "src/application/offers/use-cases/public/getOffers.ts";
 import { deleteOffer } from "src/application/offers/use-cases/private/deleteOffer.ts";
 import { publishOffer } from "src/application/offers/use-cases/private/publishOffer.ts";
+import { unpublishOffer } from "src/application/offers/use-cases/private/unpublishOffer.ts";
+import { closeOffer } from "src/application/offers/use-cases/private/closeOffer.ts";
+import { reopenOffer } from "src/application/offers/use-cases/private/reopenOffer.ts";
 import { assignOffer } from "src/application/offers/use-cases/private/assignOffer.ts";
 import { getAvailableModels } from "src/application/ai/getAvailableModels.ts";
 
-const provider = process.env.AI_PROVIDER
-let aiClient;
-
-switch (provider) {
-    case ('xai'):
-        aiClient = new xAIClient()
-        break;
-    case ('ollama'):
-        aiClient = new OllamaClient()
-        break;
-    default:
-        throw new Error('AI_PROVIDER was not set.')
-}
+const aiClient = createAIClientFromEnv('vlm')
 
 const queue = new ProcessJobApplicationQueue()
 
@@ -40,8 +30,13 @@ export const offerContainer = {
     createJobPosting: (params: JobPostingCreationParams) => createJob.exec(params),
     getJobPostingByUUID: (uuid: string) => getJobByUuid.exec(uuid),
     getJobPostings: () => getJobPostings.exec(),
+    getPublicJobPostingByUUID: (uuid: string) => getJobByUuid.exec(uuid, { onlyPublished: true }),
+    getPublicJobPostings: () => getJobPostings.exec({ onlyPublished: true }),
     deleteJobPosting: (uuid: string) => deleteOffer(uuid, jobPostingRepository),
     publishJobPosting: (uuid: string) => publishOffer(uuid, jobPostingRepository),
+    unpublishJobPosting: (uuid: string) => unpublishOffer(uuid, jobPostingRepository),
+    closeJobPosting: (uuid: string) => closeOffer(uuid, jobPostingRepository),
+    reopenJobPosting: (uuid: string) => reopenOffer(uuid, jobPostingRepository),
     assignJobPosting: (uuid: string, recruiterUuid: string) => assignOffer(uuid, recruiterUuid, jobPostingRepository),
     models: () => getAvailableModels(aiClient)
 }

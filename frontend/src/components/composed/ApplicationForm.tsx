@@ -1,8 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { CheckCircle2 } from 'lucide-react'
-import { useApplyToOffer } from '@/lib/api/public'
+import { IconCircleCheck } from '@tabler/icons-react'
+import { useApplyToOffer } from '@/api/public'
 import Button from '@/components/primitives/Button'
 import Input from '@/components/primitives/Input'
 import Label from '@/components/primitives/Label'
@@ -46,8 +46,8 @@ export default function ApplicationForm({ offerUuid }: ApplicationFormProps) {
   if (apply.isSuccess) {
     return (
       <div className="flex flex-col items-center text-center gap-3 py-8">
-        <CheckCircle2 size={40} className="text-interactive" />
-        <Heading className="font-display text-2xl">¡Candidatura enviada!</Heading>
+        <IconCircleCheck size={40} className="text-interactive" />
+        <Heading className="font-sans text-2xl font-semibold">¡Candidatura enviada!</Heading>
         <Body className="text-text-muted max-w-xs">
           Hemos recibido tu CV. Lo revisaremos y nos pondremos en contacto contigo.
         </Body>
@@ -115,7 +115,7 @@ export default function ApplicationForm({ offerUuid }: ApplicationFormProps) {
           accept="application/pdf"
           onChange={(e) => setCv(e.target.files?.[0] ?? null)}
           required
-          className="mt-1 w-full text-sm text-text-secondary file:mr-3 file:rounded-md file:border-0 file:bg-surface-overlay file:px-3 file:py-2 file:text-sm file:text-text-primary hover:file:bg-surface-raised"
+          className="mt-1 w-full text-sm font-normal text-text-secondary file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-surface-overlay file:px-3 file:py-2 file:text-sm file:text-text-primary hover:file:bg-surface-raised"
         />
       </Label>
 

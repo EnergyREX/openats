@@ -1,23 +1,6 @@
 import React, { ReactNode } from 'react'
 
-/**
- * Sistema tipográfico editorial.
- * Display/Heading → serif Playfair (protagonista). Body/Lead → Hanken sans.
- * Eyebrow → antetítulo mono en versalitas, la firma editorial.
- */
-
-interface EyebrowProps extends React.ComponentPropsWithoutRef<'p'> {
-  children: ReactNode
-}
-
-export const Eyebrow = ({ children, className, ...props }: EyebrowProps) => (
-  <p
-    className={`font-mono text-xs uppercase tracking-[0.25em] text-interactive ${className ?? ''}`}
-    {...props}
-  >
-    {children}
-  </p>
-)
+// Escala tipográfica Swiss: una familia, pesos claros y alineación a la retícula.
 
 interface DisplayProps extends React.ComponentPropsWithoutRef<'h1'> {
   children: ReactNode
@@ -25,7 +8,16 @@ interface DisplayProps extends React.ComponentPropsWithoutRef<'h1'> {
 
 export const Display = ({ children, className, ...props }: DisplayProps) => (
   <h1
-    className={`font-display text-5xl sm:text-6xl font-medium leading-[1.02] tracking-[-0.02em] text-balance text-text-primary ${className ?? ''}`}
+    className={`font-sans max-w-[18ch] text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.03em] leading-[1.05] text-balance text-text-primary ${className ?? ''}`}
+    {...props}
+  >
+    {children}
+  </h1>
+)
+
+export const PageTitle = ({ children, className, ...props }: DisplayProps) => (
+  <h1
+    className={`font-sans text-3xl sm:text-4xl font-semibold tracking-[-0.025em] leading-[1.1] text-balance text-text-primary ${className ?? ''}`}
     {...props}
   >
     {children}
@@ -38,7 +30,7 @@ interface HeadingProps extends React.ComponentPropsWithoutRef<'h2'> {
 
 export const Heading = ({ children, className, ...props }: HeadingProps) => (
   <h2
-    className={`font-display text-2xl font-medium leading-tight tracking-[-0.01em] text-text-primary ${className ?? ''}`}
+    className={`font-sans text-xl font-bold leading-snug tracking-tight text-text-primary ${className ?? ''}`}
     {...props}
   >
     {children}
@@ -51,7 +43,7 @@ interface LeadProps extends React.ComponentPropsWithoutRef<'p'> {
 
 export const Lead = ({ children, className, ...props }: LeadProps) => (
   <p
-    className={`font-sans text-lg leading-relaxed text-text-secondary text-pretty ${className ?? ''}`}
+    className={`font-sans max-w-2xl text-lg sm:text-xl leading-relaxed text-text-secondary text-pretty ${className ?? ''}`}
     {...props}
   >
     {children}

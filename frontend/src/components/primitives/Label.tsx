@@ -6,7 +6,7 @@ interface props extends React.ComponentPropsWithRef<'label'> {
 
 const Label = ({ children, className, ...props }: props ) => {
   return (
-    <label className={`flex flex-col items-start gap-1 text-sm font-bold ${className ?? ''}`} {...props}>{children}</label>
+    <label className={`flex flex-col items-start gap-1 text-sm font-medium text-text-primary ${className ?? ''}`} {...props}>{children}</label>
   )
 }
 

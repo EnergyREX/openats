@@ -9,7 +9,7 @@ interface props extends React.ComponentPropsWithoutRef<'img'> {
 const Avatar = ({ imgSrc, fallbackTXT, className }: props) => {
   return (
     <BAvatar.Root className="
-    inline-flex size-12 items-center justify-center overflow-hidden rounded-full bg-interactive/15 align-middle text-base font-medium text-interactive select-none">
+    inline-flex size-12 items-center justify-center overflow-hidden bg-interactive/15 align-middle text-base font-medium text-interactive select-none">
         <BAvatar.Image
             src={imgSrc}
             width="48"

@@ -5,6 +5,8 @@ import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import container from "src/bootstrap/bootstrap.ts";
 import { Candidate } from "src/domain/offers/aggregates/Candidate.ts";
 
+// TODO: Limpiar las rutas de funciones que no deben de estar aquí. Sólo rutas.
+
 // Directorio donde `storeFile` deja los CVs subidos. Se usa para evitar que un
 // `cv_url` manipulado escape de la carpeta de almacenamiento (path traversal).
 const STORAGE_DIR = path.resolve(`${process.cwd()}/src/infrastructure/storage`)
@@ -147,6 +149,56 @@ export default async function (fastify: FastifyInstance) {
             `attachment; filename="${filename.replace(/"/g, '')}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
         )
         return reply.send(createReadStream(resolved))
+    })
+
+    fastify.patch('/candidates/:uuid', {
+        preHandler: [fastify.authenticate, fastify.hasPermission('candidates:write')],
+        schema: {
+            summary: "Edits a candidate's profile fields (identity, contact, skills).",
+            tags: ["Candidates"]
+        }
+    }, async (req: FastifyRequest, reply: FastifyReply) => {
+        const { uuid } = req.params as { uuid: string }
+        const body = req.body as {
+            name?: string
+            title?: string
+            about?: string
+            skills?: string[]
+            contactDetails?: {
+                email?: string
+                phoneNumber?: string
+                address?: string
+                website?: string
+                github?: string
+                linkedin?: string
+            }
+        }
+
+        const result = await container.candidate.update(uuid, body ?? {})
+
+        if (!result.ok) {
+            const status = result.error.message === 'Not found' ? 404 : 500
+            return reply.code(status).send({ ok: false, error: result.error })
+        }
+
+        return reply.code(200).send({ ok: true })
+    })
+
+    fastify.delete('/candidates/:uuid', {
+        preHandler: [fastify.authenticate, fastify.hasPermission('candidates:write')],
+        schema: {
+            summary: "Deletes a candidate by its uuid.",
+            tags: ["Candidates"]
+        }
+    }, async (req: FastifyRequest, reply: FastifyReply) => {
+        const { uuid } = req.params as { uuid: string }
+        const result = await container.candidate.delete(uuid)
+
+        if (!result.ok) {
+            return reply.code(500).send({ ok: false, error: result.error })
+        }
+
+        return reply.code(204).send()
     })
 
     fastify.get('/candidates/:uuid/evaluation', {

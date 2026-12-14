@@ -1,12 +1,13 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import container from "src/bootstrap/bootstrap.ts";
+import { jwtData } from "src/config/types/jwtData.js";
 
 export default async function (fastify: FastifyInstance) {
     fastify.get('/roles', {
         preHandler: [fastify.authenticate, fastify.hasPermission('roles:read')],
         schema: {
-            summary: "Registers an user by given parameters and sends an email to its email.",
-            tags: ["Auth"]
+            summary: "Get all roles",
+            tags: ["Roles"]
         }
     }, async (_request: FastifyRequest, reply: FastifyReply) => {
         try {
@@ -21,14 +22,17 @@ export default async function (fastify: FastifyInstance) {
         }
     });
     fastify.get('/roles/:uuid', {
-        // TODO: Write a way to verify request users' uuid.
         preHandler: [fastify.authenticate, fastify.hasPermission('roles:read')],
         schema: {
-            summary: "Registers an user by given parameters and sends an email to its email.",
-            tags: ["Auth"]
+            summary: "Get specific data of a role",
+            tags: ["Roles"]
         }
     }, async (request: FastifyRequest, reply: FastifyReply) => {
-        const { uuid } = request.query as { uuid: string }
+        const { uuid } = request.params as { uuid: string }
+
+        if (uuid !== (request.user as jwtData).uuid) {
+            return reply.code(403).send({ ok: false, error: { message: 'Forbidden', code: 'ERR_PREHDL_FORBIDDEN' } })
+        }
 
         try {
             const result = await container.auth.userRoles({ uuid })

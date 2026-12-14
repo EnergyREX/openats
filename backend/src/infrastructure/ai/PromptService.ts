@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-import { IPromptService } from 'src/domain/shared/ports/IPromptService.ts';
+import { IPromptService } from 'src/application/cv/use-cases/ports/IPromptService.ts';
 import { PromptsResponseType } from 'src/domain/shared/types/PromptsResponseType.js';
 
 export class PromptService implements IPromptService {

@@ -25,7 +25,15 @@ services:
       timeout: 5s
       retries: 5
     networks: [internal]
-    # sin "ports"
+
+  # Optional local AI: docker compose --profile ollama up -d
+  ollama:
+    image: ollama/ollama
+    profiles: ["ollama"]
+    restart: always
+    volumes:
+      - ollama_data:/root/.ollama
+    networks: [internal]
 
   backend:
     build:
@@ -40,6 +48,7 @@ services:
       - DB_PORT=5432
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama:11434}
       - NODE_ENV=production
     depends_on:
       db:
@@ -48,7 +57,6 @@ services:
         condition: service_healthy
     restart: always
     networks: [internal]
-    # sin "ports" — Caddy lo alcanza como "backend:6500"
 
   bull:
     build:
@@ -63,6 +71,7 @@ services:
       - DB_PORT=5432
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama:11434}
       - NODE_ENV=production
     depends_on:
       db:
@@ -89,6 +98,8 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: always
+    environment:
+      - DOMAIN=${DOMAIN:-openats.energyrex.dev}
     ports:
       - "80:80"
       - "443:443"
@@ -107,6 +118,7 @@ networks:
 volumes:
   db_data:
   redis_data:
+  ollama_data:
   worker_storage:
   caddy_data:
   caddy_config:

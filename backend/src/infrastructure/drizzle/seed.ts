@@ -17,6 +17,7 @@ const PERMISSIONS = [
     'applications:write', 'applications:read',
     'roles:write', 'roles:read',
     'users:write', 'users:read',
+    'settings:write', 'settings:read',
 ]
 
 const ROLES = [
@@ -224,7 +225,7 @@ async function seed() {
         associations.push({ role_uuid: roleByName['recruiter'], permission_id: permByName[name] })
     }
 
-    for (const perm of insertedPerms.filter(p => p.name.endsWith(':read'))) {
+    for (const perm of insertedPerms.filter(p => p.name.endsWith(':read') && p.name !== 'settings:read')) {
         associations.push({ role_uuid: roleByName['viewer'], permission_id: perm.id })
     }
 
@@ -234,7 +235,7 @@ async function seed() {
 
     const [{ uuid }] = await db.insert(users).values({
         email: 'admin@openats.dev',
-        password: await bcrypt.hash("123456789", 12),
+        password: await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD || "123456789", 12),
         name: "Admin",
         uuid: crypto.randomUUID(),
         verificationCode: "",

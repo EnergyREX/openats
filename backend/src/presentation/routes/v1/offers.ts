@@ -8,6 +8,7 @@ import { postulationData } from "src/application/cv/types/postulationData.js";
 import { OfferReturnType } from "src/application/offers/types/OfferReturnType.js";
 import { jwtData } from "src/config/types/jwtData.js";
 
+// TODO: limpiar esto de to*Offer. No es necesario, no es su lugar correspondiente.
 // Forma completa para el backoffice: incluye contactDetails y aplana el Set de
 // `requirements` a un array (un Set se serializa a `{}` en JSON).
 function toBackofficeOffer(offer: OfferReturnType) {
@@ -16,6 +17,7 @@ function toBackofficeOffer(offer: OfferReturnType) {
         ownerUuid: offer.ownerUuid,
         title: offer.title,
         body: offer.body,
+        status: offer.status,
         company: offer.company,
         location: offer.location,
         salary: offer.salary,
@@ -100,8 +102,7 @@ export default async function (fastify: FastifyInstance) {
         return reply.code(201).send({ ok: true })
     })
 
-    // Listado para el backoffice. Cada oferta expone su `ownerUuid` (el reclutador
-    // asignado a dirigirla); el front resuelve el nombre desde /users si lo necesita.
+    // Backoffice offers. Shows all existing offers in database.
     fastify.get('/offers', {
         preHandler: [fastify.authenticate, fastify.hasPermission('jobs:read')],
         schema: {
@@ -131,6 +132,7 @@ export default async function (fastify: FastifyInstance) {
             return {
                 uuid: offer.uuid,
                 title: offer.title,
+                status: offer.status,
                 ownerUuid: offer.ownerUuid,
                 recruiterName: recruiterNames.get(offer.ownerUuid) ?? null,
                 company: { name: offer.company.name, industry: offer.company.industry },
@@ -149,7 +151,7 @@ export default async function (fastify: FastifyInstance) {
         return reply.code(200).send({ offers })
     })
 
-    // Detalle completo de una oferta para el backoffice.
+    // Backoffice offer detailed
     fastify.get('/offers/:uuid', {
         preHandler: [fastify.authenticate, fastify.hasPermission('jobs:read')],
         schema: {
@@ -168,7 +170,7 @@ export default async function (fastify: FastifyInstance) {
         return reply.code(200).send(toBackofficeOffer(result.value))
     })
 
-    // Reasigna la oferta a otro reclutador (quién está asignado a dirigirla).
+    // Backoffice offer assignment to another recruiter in the system
     fastify.post('/offers/:uuid/assign', {
         preHandler: [fastify.authenticate, fastify.hasPermission('jobs:write')],
         schema: {
@@ -193,8 +195,14 @@ export default async function (fastify: FastifyInstance) {
         return reply.code(200).send({ ok: true })
     })
 
-    fastify.get('/public/offers', {}, async (_req: FastifyRequest, reply: FastifyReply) => {
-        const result = await container.offer.getJobPostings()
+    // Get public offers
+    fastify.get('/public/offers', {
+        schema: {
+            summary: "Public offers. Visible for everyone",
+            tags: ["Offers"]
+        }
+    }, async (_req: FastifyRequest, reply: FastifyReply) => {
+        const result = await container.offer.getPublicJobPostings()
 
         if (!result.ok) {
             return reply.code(500).send({ ok: false, error: result.error })
@@ -203,9 +211,15 @@ export default async function (fastify: FastifyInstance) {
         return reply.code(200).send({ offers: result.value.map(toPublicOffer) })
     })
 
-    fastify.get('/public/offers/:uuid', {}, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Get public offers (specific)
+    fastify.get('/public/offers/:uuid', {
+        schema: {
+            summary: "See a single public offer. Visible for everyone",
+            tags: ["Offers"]
+        }
+    }, async (req: FastifyRequest, reply: FastifyReply) => {
         const { uuid } = req.params as { uuid: string }
-        const result = await container.offer.getJobPostingByUUID(uuid)
+        const result = await container.offer.getPublicJobPostingByUUID(uuid)
 
         if (!result.ok) {
             const status = result.error.message === 'Not found' ? 404 : 500
@@ -215,6 +229,7 @@ export default async function (fastify: FastifyInstance) {
         return reply.code(200).send(toPublicOffer(result.value))
     })
 
+    // Backoffice offer publication
     fastify.post('/offers/:uuid/publish', {
         preHandler: [fastify.authenticate, fastify.hasPermission('jobs:write')],
         schema: {
@@ -226,13 +241,71 @@ export default async function (fastify: FastifyInstance) {
         const result = await container.offer.publishJobPosting(uuid)
 
         if (!result.ok) {
-            const status = result.error.message === 'Not found' ? 404 : 500
+            const status = result.error.message === 'Not found' ? 404 : 400
             return reply.code(status).send({ ok: false, error: result.error })
         }
 
         return reply.code(200).send({ ok: true })
     })
 
+    // Backoffice offer hiding
+    fastify.post('/offers/:uuid/unpublish', {
+        preHandler: [fastify.authenticate, fastify.hasPermission('jobs:write')],
+        schema: {
+            summary: "Moves a published job posting back to draft, hiding it from public listings.",
+            tags: ["Offers"]
+        }
+    }, async (req: FastifyRequest, reply: FastifyReply) => {
+        const { uuid } = req.params as { uuid: string }
+        const result = await container.offer.unpublishJobPosting(uuid)
+
+        if (!result.ok) {
+            const status = result.error.message === 'Not found' ? 404 : 400
+            return reply.code(status).send({ ok: false, error: result.error })
+        }
+
+        return reply.code(200).send({ ok: true })
+    })
+
+    // Backoffice offer closing
+    fastify.post('/offers/:uuid/close', {
+        preHandler: [fastify.authenticate, fastify.hasPermission('jobs:write')],
+        schema: {
+            summary: "Closes a published job posting so it stops accepting candidacies and is hidden from public listings.",
+            tags: ["Offers"]
+        }
+    }, async (req: FastifyRequest, reply: FastifyReply) => {
+        const { uuid } = req.params as { uuid: string }
+        const result = await container.offer.closeJobPosting(uuid)
+
+        if (!result.ok) {
+            const status = result.error.message === 'Not found' ? 404 : 400
+            return reply.code(status).send({ ok: false, error: result.error })
+        }
+
+        return reply.code(200).send({ ok: true })
+    })
+
+    // Backoffice offer reopening
+    fastify.post('/offers/:uuid/reopen', {
+        preHandler: [fastify.authenticate, fastify.hasPermission('jobs:write')],
+        schema: {
+            summary: "Reopens a closed job posting, making it publicly visible again.",
+            tags: ["Offers"]
+        }
+    }, async (req: FastifyRequest, reply: FastifyReply) => {
+        const { uuid } = req.params as { uuid: string }
+        const result = await container.offer.reopenJobPosting(uuid)
+
+        if (!result.ok) {
+            const status = result.error.message === 'Not found' ? 404 : 400
+            return reply.code(status).send({ ok: false, error: result.error })
+        }
+
+        return reply.code(200).send({ ok: true })
+    })
+
+    // Backoffice offer deletion
     fastify.delete('/offers/:uuid', {
         preHandler: [fastify.authenticate, fastify.hasPermission('jobs:write')],
         schema: {
@@ -250,10 +323,7 @@ export default async function (fastify: FastifyInstance) {
         return reply.code(204).send()
     })
 
-    fastify.get('/ai/models', {}, async (_request: FastifyRequest, reply: FastifyReply) => {
-        return reply.code(200).send(await container.offer.models())
-    })
-
+    // Candidate postulation
     fastify.post('/postulation/:uuid', {
         preHandler: [fastify.rateLimit({ max: 3, timeWindow: '20 minutes' })],
     },

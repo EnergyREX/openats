@@ -1,5 +1,6 @@
 import { IJobPostingRepository } from "src/domain/offers/repositories/IJobPostingRepository.ts";
 import { OfferReturnType } from "../../types/OfferReturnType.js";
+import { OfferStatus } from "src/domain/offers/value-objects/OfferStatus.ts";
 import { GenericError } from "src/domain/shared/errors/Generic.error.js";
 import { Err, Ok, Result } from "src/domain/shared/types/Result.ts";
 import { toError } from "src/domain/shared/helpers/ToError.ts";
@@ -9,11 +10,14 @@ export class GetOffers {
         private readonly jobPosting: IJobPostingRepository
     ) { }
 
-    async exec(): Promise<Result<OfferReturnType[], GenericError>> {
+    async exec(opts?: { onlyPublished?: boolean }): Promise<Result<OfferReturnType[], GenericError>> {
         try {
             const res = await this.jobPosting.getAll()
             if (!res.ok) return Err(res.error)
-            const data: OfferReturnType[] = res.value.map((m) => {
+            const visible = opts?.onlyPublished
+                ? res.value.filter((m) => m.getStatus() === OfferStatus.PUBLISHED)
+                : res.value
+            const data: OfferReturnType[] = visible.map((m) => {
                 const company = m.getCompany()
                 const contactDetails = m.getContactDetails()
                 const salary = m.getSalary()
@@ -24,6 +28,7 @@ export class GetOffers {
                     ownerUuid: m.getOwnerUuid().toPrimitive(),
                     title: m.getTitle(),
                     body: m.getBody(),
+                    status: OfferStatus[m.getStatus()] as 'DRAFT' | 'PUBLISHED' | 'CLOSED',
                     contactDetails: { 
                         address: contactDetails.getAddress() ?? "", 
                         email: contactDetails.getEmail() ?? "",

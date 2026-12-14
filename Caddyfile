@@ -1,4 +1,4 @@
-openats.energyrex.dev {
+{$DOMAIN:openats.energyrex.dev} {
     handle /api/* {
         reverse_proxy backend:6500
     }

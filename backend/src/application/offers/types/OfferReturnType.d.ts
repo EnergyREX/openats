@@ -3,6 +3,7 @@ export type OfferReturnType = {
     ownerUuid: string,
     title: string,
     body: string,
+    status: 'DRAFT' | 'PUBLISHED' | 'CLOSED',
     contactDetails: { 
         phoneNumber: string,
         address: string,

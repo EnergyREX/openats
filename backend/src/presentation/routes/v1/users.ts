@@ -1,16 +1,16 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import container from "src/bootstrap/bootstrap.ts";
+import { jwtData } from "src/config/types/jwtData.js";
 
 export default async function (fastify: FastifyInstance) {
-    // TODO: write a way to only allow admins and same user to read this.
     fastify.get('/me', {
         preHandler: [fastify.authenticate, fastify.hasPermission('users:read')],
         schema: {
-            summary: "Registers an user by given parameters and sends an email to its email.",
-            tags: ["Auth"]
+            summary: "Get this user related info. From its access token",
+            tags: ["Users"]
         }
     }, async (request: FastifyRequest, reply: FastifyReply) => {
-        const { uuid } = request.body as { uuid: string }
+        const { uuid } = request.user as jwtData
 
         try {
             const result = await container.auth.me({ uuid })

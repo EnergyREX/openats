@@ -7,7 +7,7 @@ import { buildMatchingAnnotations, scoreMatching } from "src/domain/offers/servi
 import { GenericError } from "src/domain/shared/errors/Generic.error.js";
 import { toError } from "src/domain/shared/helpers/ToError.ts";
 import { IAIClient } from "src/domain/shared/ports/IAIClient.ts";
-import { IPromptService } from "src/domain/shared/ports/IPromptService.ts";
+import { IPromptService } from "src/application/cv/use-cases/ports/IPromptService.ts";
 import { Err, Ok, Result } from "src/domain/shared/types/Result.ts";
 
 export async function createApplication(
@@ -15,6 +15,7 @@ export async function createApplication(
     candidateRepository: ICandidateRepository, 
     jobPostingRepository: IJobPostingRepository,
     candidacyRepository: ICandidacyRepository,
+    
     llm: IAIClient, 
     promptService: IPromptService): Promise<Result<void, GenericError>> {
 

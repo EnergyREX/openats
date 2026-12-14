@@ -1,9 +1,9 @@
-import { LucideIcon } from 'lucide-react'
+import type { TablerIcon } from '@tabler/icons-react'
 import Card from '@/components/primitives/Card'
 import Skeleton from '@/components/primitives/Skeleton'
 
 interface StatCardProps {
-  icon: LucideIcon
+  icon: TablerIcon
   label: string
   value?: number | string
   isLoading?: boolean
@@ -14,7 +14,7 @@ export default function StatCard({ icon: Icon, label, value, isLoading, error }:
   return (
     <Card className="group p-5 bg-surface-raised hover:border-border-strong flex flex-col gap-5">
       <div className="flex items-center justify-between">
-        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-text-muted">
+        <span className="text-sm font-medium text-text-secondary">
           {label}
         </span>
         <Icon size={16} className="text-interactive shrink-0" />
@@ -25,7 +25,7 @@ export default function StatCard({ icon: Icon, label, value, isLoading, error }:
       ) : error ? (
         <span className="text-sm text-emissive">{error}</span>
       ) : (
-        <span className="font-display text-4xl leading-none text-text-primary tabular-nums">
+        <span className="font-sans text-4xl font-semibold tracking-tight leading-none text-text-primary tabular-nums">
           {value}
         </span>
       )}

@@ -5,26 +5,14 @@ import { PromptService } from "../../ai/PromptService.ts";
 import { CandidateRepositoryImpl } from "../../repositories/CandidateRepositoryImpl.ts";
 import { JobPostingRepositoryImpl } from "../../repositories/JobPostingRepositoryImpl.ts";
 import { CandidacyRepositoryImpl } from "../../repositories/CandidacyRepositoryImpl.ts";
-import { OllamaClient } from "src/infrastructure/clients/ai/OllamaClient.ts";
-import { xAIClient } from "src/infrastructure/clients/ai/xAiClient.ts";
-import { IAIClient } from 'src/domain/shared/ports/IAIClient.ts';
+import { createAIClientFromEnv } from 'src/infrastructure/clients/ai/createAIClientFromEnv.ts';
 import { ICVToB64Service } from 'src/application/cv/use-cases/ports/ICVToB64Service.ts';
 import { cvToB64Service } from 'src/infrastructure/services/cvToB64.ts';
 import { IGetFileByPath } from 'src/application/cv/use-cases/ports/IGetFileByPath.ts';
 import { getFileByPath } from 'src/infrastructure/services/getFileByPath.ts';
 
-const provider = process.env.AI_PROVIDER
-
-if (provider === undefined) throw new Error('AI_PROVIDER not defined. Define between "xai" or "ollama"')
-
-const aiStrategy: Record<string, () => IAIClient> = {
-    'xai':      () => new xAIClient(),
-    'ollama':   () => new OllamaClient()
-}
-
-if (!aiStrategy[provider]) throw new Error('Unknown provider defined! Define one between "xai" or "ollama"')
-
-const aiClient = aiStrategy[provider]()
+const vlmClient = createAIClientFromEnv('vlm')
+const llmClient = createAIClientFromEnv('llm')
 
 const promptService = new PromptService()
 const cvToB64: ICVToB64Service = new cvToB64Service()
@@ -34,7 +22,7 @@ const jobPostingRepository = new JobPostingRepositoryImpl()
 const candidacyRepository = new CandidacyRepositoryImpl()
 
 const postulationOrchestrator = new PostulationOrchestrator(
-    aiClient, aiClient, 
+    vlmClient, llmClient, 
     promptService, cvToB64, filePathServ, 
     candidateRepository, jobPostingRepository, candidacyRepository)
 

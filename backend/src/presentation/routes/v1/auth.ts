@@ -7,6 +7,7 @@ import { RefreshRequest } from "../../types/request/RefreshRequest.ts";
 import { LogoutRequest } from "../../types/request/LogoutRequest.ts"
 
 export default async function (fastify: FastifyInstance) {
+    // TODO: Move this to users/ folder.
     fastify.post('/register', {
         preHandler: [fastify.authenticate, fastify.hasPermission('users:write')],
         schema: {

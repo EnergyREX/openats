@@ -1,12 +1,12 @@
 import { CandidacyRepositoryImpl } from "src/infrastructure/repositories/CandidacyRepositoryImpl.ts";
 import { JobPostingRepositoryImpl } from "src/infrastructure/repositories/JobPostingRepositoryImpl.ts";
-import { getCandidacyByUuid } from "src/application/candidacies/use-cases/GetCandidacyByUuid.ts";
-import { advanceCandidacy } from "src/application/candidacies/use-cases/AdvanceCandidacy.ts";
-import { hireCandidacy } from "src/application/candidacies/use-cases/HireCandidacy.ts";
-import { rejectCandidacy } from "src/application/candidacies/use-cases/RejectCandidacy.ts";
+import { getCandidacyByUuid } from "src/application/candidacies/GetCandidacyByUuid.ts";
+import { advanceCandidacy } from "src/application/candidacies/AdvanceCandidacy.ts";
+import { hireCandidacy } from "src/application/candidacies/HireCandidacy.ts";
+import { rejectCandidacy } from "src/application/candidacies/RejectCandidacy.ts";
 // WithdrawCandidacy.ts exporta la función como `rejectCandidacy` (nombre erróneo en origen);
 // se renombra aquí para no tocar la capa de aplicación.
-import { rejectCandidacy as withdrawCandidacy } from "src/application/candidacies/use-cases/WithdrawCandidacy.ts";
+import { rejectCandidacy as withdrawCandidacy } from "src/application/candidacies/WithdrawCandidacy.ts";
 import { GetOfferCandidacies } from "src/application/offers/use-cases/private/GetOfferCandidacies.ts";
 import { getCandidateEvaluation } from "src/application/cv/use-cases/getCandidateEvaluation.ts";
 

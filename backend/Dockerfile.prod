@@ -18,8 +18,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 ENV NODE_ENV=production
 
-# Copiamos node_modules ya compilado + código, sin reinstalar
 COPY --from=builder /app /app
+RUN chown -R node:node /app
+USER node
 
 EXPOSE 6500
 CMD ["sh", "-c", "npx drizzle-kit migrate && npx tsx ./src/index.ts"]

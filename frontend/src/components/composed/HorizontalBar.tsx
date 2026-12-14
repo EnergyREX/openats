@@ -2,26 +2,32 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ChevronRight, Plus } from 'lucide-react'
+import { IconChevronRight, IconPlus } from '@tabler/icons-react'
 import Popover from '../primitives/Popover'
 import Button from '../primitives/Button'
+
+const UUID_PATTERN = /^[0-9a-f-]{36}$/i
 
 /** Etiquetas legibles por segmento de ruta. Fallback: capitaliza el slug. */
 const SEGMENT_LABELS: Record<string, string> = {
   dashboard: 'Dashboard',
-  jobs: 'Empleos',
+  offers: 'Ofertas',
   candidates: 'Candidatos',
   new: 'Nueva oferta',
+  roles: 'Roles',
+  profile: 'Mi perfil',
+  settings: 'Configuración',
 }
 
 function labelFor(segment: string): string {
-  return SEGMENT_LABELS[segment] ?? segment.charAt(0).toUpperCase() + segment.slice(1)
+  if (SEGMENT_LABELS[segment]) return SEGMENT_LABELS[segment]
+  return UUID_PATTERN.test(segment) ? 'Detalle' : segment.charAt(0).toUpperCase() + segment.slice(1)
 }
 
 const HorizontalBar = () => {
   const pathname = usePathname()
 
-  // '/backoffice/jobs/new' -> ['backoffice', 'jobs', 'new']
+  // '/backoffice/offers/new' -> ['backoffice', 'offers', 'new']
   const segments = pathname.split('/').filter(Boolean)
   // El prefijo 'backoffice' es chrome, no se muestra como crumb.
   const start = segments[0] === 'backoffice' ? 1 : 0
@@ -35,8 +41,8 @@ const HorizontalBar = () => {
     }
   })
 
-  // La sección de empleos ya expone su propio CTA de "Nueva oferta".
-  const hideQuickAction = pathname.startsWith('/backoffice/jobs')
+  // La sección de ofertas ya expone su propio CTA de "Nueva oferta".
+  const hideQuickAction = pathname.startsWith('/backoffice/offers')
 
   return (
     <nav className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-border-subtle bg-surface-base/80 px-8 py-3 backdrop-blur">
@@ -54,7 +60,7 @@ const HorizontalBar = () => {
                 >
                   {crumb.label}
                 </Link>
-                <ChevronRight size={14} className="shrink-0 text-text-muted" />
+                <IconChevronRight size={14} className="shrink-0 text-text-muted" />
               </>
             )}
           </li>
@@ -64,12 +70,10 @@ const HorizontalBar = () => {
       {/* Acciones */}
       <div className="flex shrink-0 items-center gap-2">
         {!hideQuickAction && (
-          <Link href="/backoffice/jobs/new">
-            <Button className="gap-1.5">
-              <Plus size={16} />
-              Nueva oferta
-            </Button>
-          </Link>
+          <Button href="/backoffice/offers/new">
+            <IconPlus size={16} />
+            Nueva oferta
+          </Button>
         )}
         <Popover />
       </div>

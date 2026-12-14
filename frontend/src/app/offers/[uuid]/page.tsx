@@ -2,10 +2,10 @@
 
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { ArrowLeft, Building2, MapPin, Wallet, CheckCircle2 } from 'lucide-react'
-import { usePublicOffer } from '@/lib/api/public'
+import { IconArrowLeft, IconBuilding, IconMapPin, IconWallet, IconCircleCheck } from '@tabler/icons-react'
+import { usePublicOffer } from '@/api/public'
 import { formatLocation, formatSalary } from '@/lib/format'
-import { Display, Heading, Body } from '@/components/primitives/Typography'
+import { PageTitle, Heading, Body } from '@/components/primitives/Typography'
 import Card from '@/components/primitives/Card'
 import Skeleton from '@/components/primitives/Skeleton'
 import ApplicationForm from '@/components/composed/ApplicationForm'
@@ -19,9 +19,9 @@ export default function OfferDetailPage() {
     <div>
       <Link
         href="/offers"
-        className="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-text-primary transition-colors mb-6"
+        className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors hover:text-text-primary"
       >
-        <ArrowLeft size={15} />
+        <IconArrowLeft size={15} />
         Volver a ofertas
       </Link>
 
@@ -33,50 +33,46 @@ export default function OfferDetailPage() {
         </div>
       )}
 
-      {offer.isError && (
-        <Card className="p-8 bg-surface-raised text-center">
-          <Body className="text-emissive">{offer.error.message}</Body>
-        </Card>
-      )}
+      {offer.isError && <Body className="text-emissive">{offer.error.message}</Body>}
 
       {offer.isSuccess && (
-        <div className="grid gap-8 lg:grid-cols-[1fr_380px] items-start">
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
           {/* Detalle */}
           <article>
-            <Display>{offer.data.title}</Display>
+            <PageTitle>{offer.data.title}</PageTitle>
 
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-text-muted">
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-b-2 border-text-primary pb-4 text-sm font-medium text-text-primary">
               {offer.data.company && (
                 <span className="inline-flex items-center gap-1.5">
-                  <Building2 size={15} />
+                  <IconBuilding size={15} />
                   {offer.data.company.name}
                 </span>
               )}
               {formatLocation(offer.data.location) && (
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin size={15} />
+                  <IconMapPin size={15} />
                   {formatLocation(offer.data.location)}
                 </span>
               )}
               {formatSalary(offer.data.salary) && (
                 <span className="inline-flex items-center gap-1.5">
-                  <Wallet size={15} />
+                  <IconWallet size={15} />
                   {formatSalary(offer.data.salary)}
                 </span>
               )}
             </div>
 
-            <div className="mt-6 whitespace-pre-line text-text-secondary leading-7">
+            <div className="mt-6 max-w-[70ch] whitespace-pre-line leading-7 text-text-secondary">
               {offer.data.body}
             </div>
 
             {offer.data.requirements.length > 0 && (
               <section className="mt-8">
-                <Heading className="text-lg mb-3">Requisitos</Heading>
-                <ul className="space-y-2">
+                <Heading className="mb-3">Requisitos</Heading>
+                <ul className="max-w-[70ch] space-y-2">
                   {offer.data.requirements.map((req) => (
                     <li key={req} className="flex items-start gap-2 text-text-secondary">
-                      <CheckCircle2 size={16} className="mt-1 shrink-0 text-interactive" />
+                      <IconCircleCheck size={16} className="mt-1 shrink-0 text-success" />
                       <span>{req}</span>
                     </li>
                   ))}
@@ -86,7 +82,7 @@ export default function OfferDetailPage() {
           </article>
 
           {/* Formulario de candidatura */}
-          <Card className="p-6 bg-surface-raised lg:sticky lg:top-6">
+          <Card className="border-border-default bg-surface-raised p-6 lg:sticky lg:top-6">
             <ApplicationForm offerUuid={uuid} />
           </Card>
         </div>

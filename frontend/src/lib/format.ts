@@ -1,9 +1,15 @@
-import type { PublicOffer } from '@/lib/api/public'
+import type { PublicOffer } from '@/api/public'
 
 const MODALITY_LABELS: Record<string, string> = {
   remote: 'Remoto',
   hybrid: 'Híbrido',
   onsite: 'Presencial',
+}
+
+const PERIOD_LABELS: Record<string, string> = {
+  year: 'año',
+  month: 'mes',
+  hour: 'hora',
 }
 
 export function formatLocation(location: PublicOffer['location']): string | null {
@@ -20,5 +26,5 @@ export function formatSalary(salary: PublicOffer['salary']): string | null {
     salary.min === salary.max
       ? fmt(salary.min)
       : `${fmt(salary.min)} – ${fmt(salary.max)}`
-  return `${range} ${salary.currency}/${salary.period}`
+  return `${range} ${salary.currency}/${PERIOD_LABELS[salary.period] ?? salary.period}`
 }

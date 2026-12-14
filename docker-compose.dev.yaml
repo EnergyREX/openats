@@ -30,6 +30,14 @@ services:
       timeout: 5s
       retries: 5
 
+  # Optional local AI: docker compose -f docker-compose.dev.yaml --profile ollama up -d
+  ollama:
+    image: ollama/ollama
+    profiles: ["ollama"]
+    restart: always
+    volumes:
+      - ollama_data:/root/.ollama
+
   backend:
     build:
       context: ./backend
@@ -46,6 +54,7 @@ services:
       - DB_PORT=5432
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama:11434}
     depends_on:
       db:
         condition: service_healthy
@@ -66,6 +75,7 @@ services:
       - DB_PORT=5432
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama:11434}
     depends_on:
       db:
         condition: service_healthy
@@ -92,3 +102,4 @@ services:
 volumes:
   db_data:
   redis_data:
+  ollama_data:

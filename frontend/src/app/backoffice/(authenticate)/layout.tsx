@@ -3,9 +3,9 @@ import HorizontalBar from '@/components/composed/HorizontalBar'
 
 export default function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-surface-base">
+    <div className="flex flex-1 bg-surface-base">
       <Sidebar />
-      <main className="flex-1 overflow-auto">
+      <main className="min-w-0 flex-1">
         <HorizontalBar />
         {children}
       </main>

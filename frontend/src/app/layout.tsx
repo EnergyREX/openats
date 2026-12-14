@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Providers from "./providers";
-import { playfair, hanken, geistMono } from "@/lib/fonts";
+import { hanken } from "@/lib/fonts";
 
 export const metadata: Metadata = {
   title: "OpenATS",
@@ -16,9 +16,17 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${playfair.variable} ${hanken.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${hanken.variable} antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-surface-base text-text-primary font-sans">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("theme");var l=t?t==="light":matchMedia("(prefers-color-scheme: light)").matches;document.documentElement.setAttribute("data-theme",l?"light":"dark")}catch(e){}`,
+          }}
+        />
+      </head>
+      <body className="flex min-h-dvh flex-col bg-surface-base font-sans text-text-primary">
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -1,12 +1,13 @@
 'use client'
 
 import { useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import Button from "@/components/primitives/Button"
 import Input from "@/components/primitives/Input"
 import Label from "@/components/primitives/Label"
-import { Body, Heading, Eyebrow, Display } from "@/components/primitives/Typography"
-import { login } from "@/lib/api/auth"
+import { Body, Heading, PageTitle } from "@/components/primitives/Typography"
+import { login } from "@/api/auth/login"
 
 const LoginPage = () => {
   const router = useRouter()
@@ -34,49 +35,33 @@ const LoginPage = () => {
   }
 
   return (
-    <main className="min-h-screen grid lg:grid-cols-2">
-      {/* Panel de marca — editorial, grano orgánico */}
-      <aside className="hidden lg:flex flex-col justify-between grain relative overflow-hidden border-r border-border-subtle bg-surface-raised p-12">
-        <span className="font-display text-xl tracking-tight text-text-primary">
-          Open<span className="text-interactive">ATS</span>
-          <span className="text-emissive">.</span>
-        </span>
+    <main className="grid flex-1 lg:grid-cols-2">
+      {/* Panel de marca */}
+      <aside className="hidden flex-col justify-between border-r border-border-subtle bg-surface-raised p-10 lg:flex">
+        <Link href="/" className="font-sans text-2xl font-bold tracking-tight leading-none text-text-primary">OpenATS</Link>
 
-        <div className="max-w-md">
-          <Eyebrow>ATS open source · con IA</Eyebrow>
-          <Display className="mt-5 text-4xl">
-            Contrata mejor,{' '}
-            <span className="italic text-interactive">sin fricción.</span>
-          </Display>
-          <Body className="mt-5 text-sm">
+        <div className="max-w-xl">
+          <PageTitle>Contrata mejor, sin fricción</PageTitle>
+          <Body className="mt-5">
             Candidatos evaluados automáticamente, pipeline bajo control, datos en
             tu propia infraestructura.
           </Body>
         </div>
-
-        <p className="font-mono text-xs text-text-muted">© OpenATS — self-hosted</p>
-        <div className="absolute right-0 top-0 h-full w-px bg-gradient-to-b from-transparent via-border-emissive/40 to-transparent" />
       </aside>
 
       {/* Panel de formulario */}
-      <div className="flex items-center justify-center p-6 sm:p-12">
+      <div className="flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-sm">
-          <header className="lg:hidden mb-8">
-            <span className="font-display text-2xl tracking-tight text-text-primary">
-              Open<span className="text-interactive">ATS</span>
-              <span className="text-emissive">.</span>
-            </span>
-          </header>
+          <Link href="/" className="mb-8 block font-sans text-2xl font-bold tracking-tight leading-none text-text-primary lg:hidden">OpenATS</Link>
 
-          <Eyebrow>Acceso recruiters</Eyebrow>
-          <Heading className="mt-2 text-2xl">Bienvenido de nuevo</Heading>
+          <Heading className="text-2xl">Bienvenido de nuevo</Heading>
           <Body className="mt-1 text-sm">
             Introduce tus credenciales para continuar.
           </Body>
 
           <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
             <div>
-              <Label className="font-medium text-sm">Email
+              <Label>Email
                 <Input
                   className='font-normal w-full mt-1.5'
                   type='email'
@@ -89,7 +74,7 @@ const LoginPage = () => {
             </div>
 
             <div>
-              <Label className="font-medium text-sm">Password
+              <Label>Password
                 <Input
                   className='font-normal w-full mt-1.5'
                   type='password'
